@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>для тебя</title>
+<style>
+  body {
+    margin: 0;
+    background-color: #050505;
+    color: #fff;
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+  .top-text {
+    margin-top: 40px;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: #e0e0e0;
+  }
+  .cursor {
+    animation: blink 1s infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
+  .code-box {
+    width: 88%;
+    max-width: 360px;
+    background: #141416;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    border: 1px solid #26262a;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .red { background: #ff5f56; }
+  .yellow { background: #ffbd2e; }
+  .green { background: #27c93f; }
+  .filename { color: #666; font-size: 11px; margin-left: 8px; }
+  .kw { color: #c678dd; }
+  .var { color: #e06c75; }
+  .str { color: #98c379; }
+  .fn { color: #61afef; }
+  .final-msg {
+    position: absolute;
+    bottom: 140px;
+    text-align: center;
+    font-size: 16px;
+    color: #ffb6c1;
+    text-shadow: 0 0 10px rgba(255, 105, 180, 0.7);
+    opacity: 0;
+    transition: opacity 2s ease;
+    padding: 0 20px;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-text">для тебя<span class="cursor">|</span></div>
+
+<canvas id="scene"></canvas>
+
+<div class="final-msg" id="finalMsg">я тебя очень сильно люблю ❤️</div>
+
+<div class="code-box">
+  <div class="dots">
+    <div class="dot red"></div>
+    <div class="dot yellow"></div>
+    <div class="dot green"></div>
+    <span class="filename">love.ts</span>
+  </div>
+  <div id="codeLines"></div>
+</div>
+
+<script>
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
+canvas.width = 360;
+canvas.height = 380;
+
+const particles = [];
+const chars = ['♥', '✦', '·', '*', '0', '1', '❀'];
+
+// Генерация формы сердца из пикселей/символов
+function createHeartPoints() {
+  const points = [];
+  for (let t = 0; t < Math.PI * 2; t += 0.06) {
+    for (let r = 0.2; r <= 1; r += 0.14) {
+      let x = 16 * Math.pow(Math.sin(t), 3);
+      let y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      points.push({
+        tx: canvas.width / 2 + x * 8.5 * r + (Math.random() - 0.5) * 4,
+        ty: canvas.height / 2 - 10 + y * 8.5 * r + (Math.random() - 0.5) * 4,
+        x: Math.random() * canvas.width,
+        y: canvas.height + Math.random() * 100,
+        char: chars[Math.floor(Math.random() * chars.length)],
+        color: r > 0.8 ? '#ff99cc' : (Math.random() > 0.3 ? '#ff2a85' : '#d61c6c'),
+        size: Math.random() * 5 + 8,
+        speed: 0.02 + Math.random() * 0.03,
+        delay: Math.random() * 80
+      });
+    }
+  }
+  return points;
+}
+
+const heartParticles = createHeartPoints();
+let frame = 0;
+
+function animate() {
+  ctx.fillStyle = 'rgba(5, 5, 5, 0.25)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  frame++;
+
+  heartParticles.forEach(p => {
+    if (frame > p.delay) {
+      p.x += (p.tx - p.x) * p.speed;
+      p.y += (p.ty - p.y) * p.speed;
+    }
+    const pulse = Math.sin(frame * 0.05) * 2;
+    ctx.font = `${p.size}px monospace`;
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = '#ff2a85';
+    ctx.shadowBlur = 8;
+    ctx.fillText(p.char, p.x, p.y + pulse);
+  });
+
+  if (frame === 140) {
+    document.getElementById('finalMsg').style.opacity = 1;
+  }
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Анимация строк кода снизу
+const lines = [
+  `<span class="kw">const</span> <span class="var">words</span> = <span class="str">"я тебя люблю"</span>`,
+  `<span class="kw">const</span> <span class="var">heart</span> = <span class="fn">fill</span>(words)`,
+  `<span class="kw">await</span> heart.<span class="fn">glow</span>()`,
+  `<span class="kw">return</span> heart.<span class="fn">forYou</span>()`
+];
+const codeContainer = document.getElementById('codeLines');
+lines.forEach((line, idx) => {
+  setTimeout(() => {
+    const div = document.createElement('div');
+    div.innerHTML = line;
+    codeContainer.appendChild(div);
+  }, idx * 900);
+});
+</script>
+</body>
+</html>
